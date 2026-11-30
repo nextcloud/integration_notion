@@ -80,7 +80,7 @@ class ConfigController extends Controller {
 		if (isset($values['token'])) {
 			$result['user_id'] = '';
 			$result['user_name'] = '';
-			if ($values['token'] && $values['token'] !== '') {
+			if ($values['token']) {
 				if (isset($values['user_id'], $values['user_name'])) {
 					$result['user_id'] = $values['user_id'];
 					$result['user_name'] = $values['user_name'];
