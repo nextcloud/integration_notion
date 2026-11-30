@@ -44,7 +44,7 @@ class NotionAPIService {
 	 * @throws Exception
 	 */
 	public function getUserDatabases(string $userId): array {
-		return $this->request($userId, 'v1/search/', [
+		return $this->requestArray($userId, 'v1/search/', [
 			'filter' => [
 				'value' => 'database',
 				'property' => 'object'
@@ -59,7 +59,7 @@ class NotionAPIService {
 	 * @throws Exception
 	 */
 	public function getUserDatabase(string $userId, string $databaseId): array {
-		return $this->request($userId, 'v1/databases/' . $databaseId);
+		return $this->requestArray($userId, 'v1/databases/' . $databaseId);
 	}
 
 	/**
@@ -86,7 +86,7 @@ class NotionAPIService {
 	 * @throws Exception
 	 */
 	public function getUserPages(string $userId): array {
-		return $this->request($userId, 'v1/search/', [
+		return $this->requestArray($userId, 'v1/search/', [
 			'filter' => [
 				'value' => 'page',
 				'property' => 'object'
@@ -101,7 +101,7 @@ class NotionAPIService {
 	 * @throws Exception
 	 */
 	public function getUserPage(string $userId, string $pageId): array {
-		return $this->request($userId, 'v1/pages/' . $pageId);
+		return $this->requestArray($userId, 'v1/pages/' . $pageId);
 	}
 
 	/**
@@ -131,7 +131,7 @@ class NotionAPIService {
 		if ($offset !== 0) {
 			$params['start_cursor'] = $offset;
 		}
-		return $this->request($userId, 'v1/search', $params, 'POST');
+		return $this->requestArray($userId, 'v1/search', $params, 'POST');
 	}
 
 	/**
@@ -161,11 +161,11 @@ class NotionAPIService {
 		if ($offset !== 0) {
 			$params['start_cursor'] = $offset;
 		}
-		return $this->request($userId, 'v1/search', $params, 'POST');
+		return $this->requestArray($userId, 'v1/search', $params, 'POST');
 	}
 
 	public function getUserInfo(string $userId, string $notionUserId): ?array {
-		return $this->request($userId, 'v1/users/' . $notionUserId);
+		return $this->requestArray($userId, 'v1/users/' . $notionUserId);
 	}
 
 	/**
@@ -179,8 +179,12 @@ class NotionAPIService {
 	 * @throws Exception
 	 */
 	public function getThumbnail(string $userId, string $notionObjectId, string $objectType = ''): ?array {
-		[$objectInfo] = $this->getObjectInfo($userId, $notionObjectId, $objectType);
-		$url = $this->getThumbnailUrl($objectInfo);
+		$objectInfo = $this->getObjectInfo($userId, $notionObjectId, $objectType);
+		if ($objectInfo === null) {
+			// the page or database could not be looked up
+			return null;
+		}
+		$url = $this->getThumbnailUrl($objectInfo[0]);
 		if ($url !== '') {
 			$thumbnailResponse = $this->client->get($url);
 			if ($thumbnailResponse->getStatusCode() === Http::STATUS_OK) {
@@ -290,6 +294,22 @@ class NotionAPIService {
 	}
 
 	/**
+	 * A request whose answer has to be a JSON object or array, which is what the callers expect
+	 *
+	 * @return array the decoded answer, or ['error' => message]
+	 * @throws Exception
+	 */
+	private function requestArray(string $userId, string $endPoint, array $params = [], string $method = 'GET'): array {
+		$result = $this->request($userId, $endPoint, $params, $method);
+		if (is_array($result)) {
+			return $result;
+		}
+		// an answer that is not a JSON object or array, such as an empty body or the HTML page of a proxy
+		$this->logger->warning('Unexpected answer from Notion to ' . $endPoint, ['app' => Application::APP_ID]);
+		return ['error' => $this->l10n->t('Unexpected answer from Notion')];
+	}
+
+	/**
 	 * @param string $userId
 	 * @param string $endPoint
 	 * @param array $params
@@ -373,9 +393,14 @@ class NotionAPIService {
 			$respCode = $response->getStatusCode();
 			if ($respCode >= 400) {
 				return ['error' => $this->l10n->t('OAuth access token refused')];
-			} else {
-				return json_decode($body, true);
 			}
+			$result = json_decode($body, true);
+			if (is_array($result)) {
+				return $result;
+			}
+			// a successful answer that is not a JSON object or array, such as the HTML page of a proxy
+			$this->logger->warning('Unexpected answer from Notion to v1/oauth/token', ['app' => Application::APP_ID]);
+			return ['error' => $this->l10n->t('Unexpected answer from Notion')];
 		} catch (Exception $e) {
 			$this->logger->warning('Notion OAuth error : ' . $e->getMessage(), ['app' => Application::APP_ID]);
 			return ['error' => $e->getMessage()];

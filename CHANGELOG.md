@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Nextcloud 32 and PHP 8.1 support
 
+### Fixed
+
+- Handle a successful answer from Notion that is not a JSON object or array without a server error
+
 ## 2.1.0 - 2026-09-29
 
 ### Added
