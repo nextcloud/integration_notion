@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Write connected and disconnected Notion accounts and changed admin settings to the admin audit log
+
 ### Changed
 
 - Load the app config values lazily, so they are no longer loaded on every request

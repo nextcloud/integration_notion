@@ -24,6 +24,18 @@ The account configuration happens in the "Connected accounts" user settings sect
 
 A link to the "Connected accounts" user settings section will be displayed in the widget for users.
 
+### Audit log
+
+When the **admin_audit** app is enabled, the app writes these actions to the audit log. On Nextcloud 36 and later, the operation is in the `data.operation` field of the entry.
+
+| Operation | Written when |
+|---|---|
+| `integration_notion.account.connected` | A user connected a Notion account, with the "Connect to Notion" button (OAuth) or with a token sent to the app's settings endpoint together with a `user_id` and a non-empty `user_name`. |
+| `integration_notion.account.disconnected` | A user disconnected their Notion account. |
+| `integration_notion.admin_config.updated` | An admin changed a setting in the "Connected accounts" admin section. The value is written for the switches. For the application ID and the application secret, only the name of the setting is written. |
+
+Tokens and secrets are never written to the audit log.
+
 ## 🛠️ State of maintenance
 
 While there are some things that could be done to further improve this app, the app is currently maintained with **limited effort**. This means:

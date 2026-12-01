@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OCA\Notion\Controller;
 
 use OCA\Notion\AppInfo\Application;
+use OCA\Notion\AuditLog\AuditLogger;
+use OCA\Notion\AuditLog\Operation;
 use OCA\Notion\Service\NotionAPIService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -39,6 +41,7 @@ class ConfigController extends Controller {
 		private IInitialState $initialStateService,
 		private ICrypto $crypto,
 		private NotionAPIService $notionAPIService,
+		private AuditLogger $auditLogger,
 		private ?string $userId,
 	) {
 		parent::__construct($appName, $request);
@@ -69,6 +72,10 @@ class ConfigController extends Controller {
 
 	#[NoAdminRequired]
 	public function setConfig(array $values): DataResponse {
+		// the connected account, read before this request changes anything
+		$notionUserName = $this->config->getUserValue($this->userId, Application::APP_ID, 'user_name');
+		$notionUserId = $this->config->getUserValue($this->userId, Application::APP_ID, 'user_id');
+
 		foreach ($values as $key => $value) {
 			if ($key === 'token' && $value !== '') {
 				$value = $this->crypto->encrypt($value);
@@ -84,6 +91,13 @@ class ConfigController extends Controller {
 				if (isset($values['user_id'], $values['user_name'])) {
 					$result['user_id'] = $values['user_id'];
 					$result['user_name'] = $values['user_name'];
+					if (is_string($values['user_name']) && $values['user_name'] !== '') {
+						$this->auditLogger->log(Operation::AccountConnected, 'User connected the Notion account %s with a token', [
+							'notion_user' => $values['user_name'],
+							'notion_user_id' => $values['user_id'],
+							'method' => 'token',
+						]);
+					}
 				}
 			} else {
 				$this->config->deleteUserValue($this->userId, Application::APP_ID, 'token');
@@ -93,6 +107,12 @@ class ConfigController extends Controller {
 				$this->config->deleteUserValue($this->userId, Application::APP_ID, 'bot_id');
 				$this->config->deleteUserValue($this->userId, Application::APP_ID, 'workspace_name');
 				$this->config->deleteUserValue($this->userId, Application::APP_ID, 'workspace_id');
+				if ($notionUserName !== '') {
+					$this->auditLogger->log(Operation::AccountDisconnected, 'User disconnected the Notion account %s', [
+						'notion_user' => $notionUserName,
+						'notion_user_id' => $notionUserId,
+					]);
+				}
 			}
 		}
 		return new DataResponse($result);
@@ -103,7 +123,12 @@ class ConfigController extends Controller {
 			return new DataResponse([], Http::STATUS_BAD_REQUEST);
 		}
 		foreach ($values as $key => $value) {
-			$this->appConfig->setAppValueString($key, $value, lazy: true);
+			if ($this->appConfig->setAppValueString($key, $value, lazy: true)) {
+				$this->auditLogger->log(Operation::AdminConfigUpdated, 'Notion admin setting %s was changed to %s', [
+					'config_key' => $key,
+					'config_value' => $value,
+				]);
+			}
 		}
 		return new DataResponse(1);
 	}
@@ -114,12 +139,34 @@ class ConfigController extends Controller {
 			return new DataResponse([], Http::STATUS_BAD_REQUEST);
 		}
 		foreach ($values as $key => $value) {
+			// the stored value is encrypted with a random IV, so compare the decrypted one
+			$changed = $this->getDecryptedAppValue($key) !== $value;
 			if (in_array($key, ['client_id', 'client_secret']) && $value !== '') {
 				$value = $this->crypto->encrypt($value);
 			}
 			$this->appConfig->setAppValueString($key, $value, lazy: true);
+			if ($changed) {
+				$this->auditLogger->log(Operation::AdminConfigUpdated, 'Notion admin setting %s was changed', [
+					'config_key' => $key,
+				]);
+			}
 		}
 		return new DataResponse('');
+	}
+
+	/**
+	 * A stored value that cannot be decrypted counts as empty, so that a new value can still be saved
+	 */
+	private function getDecryptedAppValue(string $key): string {
+		$value = $this->appConfig->getAppValueString($key, lazy: true);
+		if ($value === '') {
+			return '';
+		}
+		try {
+			return $this->crypto->decrypt($value);
+		} catch (\Exception) {
+			return '';
+		}
 	}
 
 	/**
@@ -181,6 +228,13 @@ class ConfigController extends Controller {
 				$this->config->setUserValue($this->userId, Application::APP_ID, 'bot_id', $result['bot_id']);
 				$this->config->setUserValue($this->userId, Application::APP_ID, 'workspace_name', $result['workspace_name']);
 				$this->config->setUserValue($this->userId, Application::APP_ID, 'workspace_id', $result['workspace_id']);
+				if ($user_name !== '') {
+					$this->auditLogger->log(Operation::AccountConnected, 'User connected the Notion account %s with OAuth', [
+						'notion_user' => $user_name,
+						'notion_user_id' => $user_id,
+						'method' => 'oauth',
+					]);
+				}
 
 				$usePopup = $this->appConfig->getAppValueString('use_popup', '0', lazy: true) === '1';
 				if ($usePopup) {
