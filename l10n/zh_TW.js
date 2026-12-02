@@ -9,6 +9,7 @@ OC.L10N.register(
     "Notion databases" : "Notion 資料庫",
     "Last edited on %s" : "最後編輯於 %s",
     "Notion pages" : "Notion 頁面",
+    "Unexpected answer from Notion" : "Notion 傳回非預期的回應。",
     "Bad HTTP method" : "錯誤的 HTTP 方法",
     "Bad credentials" : "錯誤的憑證",
     "OAuth access token refused" : "OAuth 存取權杖被拒絕",

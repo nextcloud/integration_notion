@@ -7,6 +7,7 @@
     "Notion databases" : "База данных Notion",
     "Last edited on %s" : "Последнее изменение: %s",
     "Notion pages" : "Страницы Notion",
+    "Unexpected answer from Notion" : "Неожиданный ответ от Notion",
     "Bad HTTP method" : "Неверный метод HTTP",
     "Bad credentials" : "Неверные учетные данные",
     "OAuth access token refused" : "Токен доступа OAuth был отклонен",

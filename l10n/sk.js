@@ -9,6 +9,7 @@ OC.L10N.register(
     "Notion databases" : "Notion databázy",
     "Last edited on %s" : "Posledná úprava %s",
     "Notion pages" : "Stránky Notion",
+    "Unexpected answer from Notion" : "Neočakávaná odpoveď od Notion",
     "Bad HTTP method" : "Zlá metóda HTTP",
     "Bad credentials" : "Nesprávne prihlasovacie údaje",
     "OAuth access token refused" : "Prístupový token OAuth bol zamietnutý",
