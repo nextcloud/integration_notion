@@ -11,6 +11,7 @@ namespace OCA\Notion\Tests\Controller;
 
 use ArrayObject;
 use OCA\Notion\AppInfo\Application;
+use OCA\Notion\AuditLog\AuditLogger;
 use OCA\Notion\Controller\ConfigController;
 use OCA\Notion\Service\NotionAPIService;
 use OCP\AppFramework\Http;
@@ -58,6 +59,7 @@ class ConfigControllerTest extends TestCase {
 			initialStateService: $this->createMock(IInitialState::class),
 			crypto: $this->crypto,
 			notionAPIService: $this->notionAPIService,
+			auditLogger: $this->createMock(AuditLogger::class),
 			userId: 'alice',
 		);
 	}
