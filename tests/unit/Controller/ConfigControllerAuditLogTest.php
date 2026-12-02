@@ -227,7 +227,7 @@ class ConfigControllerAuditLogTest extends TestCase {
 		$this->assertSame([[Operation::AdminConfigUpdated, ['config_key' => 'client_secret']]], $this->operationsAndParameters());
 		$this->assertSame('Notion admin setting client_secret was changed', $this->entries[0][3]);
 		// written after the new secret is stored
-		$this->assertSame($this->appValues['client_secret'], $this->entries[0][5]['client_secret'] ?? null);
+		$this->assertStringEndsWith(':' . base64_encode('the-new-secret'), $this->entries[0][5]['client_secret'] ?? '');
 	}
 
 	public function testSensitiveAdminConfigOnAFreshInstallWritesOnlyTheTypedValue(): void {
