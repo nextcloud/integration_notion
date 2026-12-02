@@ -41,28 +41,29 @@ class AuditLoggerTest extends TestCase {
 	/**
 	 * @param array<string, mixed> $parameters
 	 */
-	private function log(string $message, array $parameters): CriticalActionPerformedEvent {
+	private function log(string $message, array $parameters, Operation $operation = Operation::AdminConfigUpdated): CriticalActionPerformedEvent {
 		$events = [];
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (Event $event) use (&$events): void {
 			$events[] = $event;
 		});
 
-		(new AuditLogger($dispatcher))->log(Operation::AdminConfigUpdated, $message, $parameters);
+		(new AuditLogger($dispatcher))->log($operation, $message, $parameters);
 
 		$this->assertCount(1, $events);
 		$this->assertInstanceOf(CriticalActionPerformedEvent::class, $events[0]);
 		return $events[0];
 	}
 
-	public function testDispatchesTheMessageAndParametersAndTheOperationWhereSupported(): void {
-		$event = $this->log('Notion admin setting %s was changed', ['config_key' => 'client_id']);
+	#[DataProvider('operations')]
+	public function testDispatchesTheMessageAndParametersAndTheOperationWhereSupported(Operation $operation): void {
+		$event = $this->log('Notion admin setting %s was changed', ['config_key' => 'client_id'], $operation);
 
 		$this->assertSame('Notion admin setting client_id was changed', $event->getLogMessage());
 		$this->assertSame(['config_key' => 'client_id'], $event->getParameters());
 		$this->assertFalse($event->getObfuscateParameters());
 		if (method_exists($event, 'getOperation')) {
-			$this->assertSame('integration_notion.admin_config.updated', $event->getOperation());
+			$this->assertSame($operation->value, $event->getOperation());
 		}
 	}
 

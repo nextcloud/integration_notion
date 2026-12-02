@@ -39,7 +39,7 @@ class ConfigControllerAuditLogTest extends TestCase {
 	private array $userValues = [];
 	/** @var array<string, string> */
 	private array $appValues = [];
-	/** @var list<array{Operation, string, array<string, mixed>, string, array<string, string>}> operation, message, parameters, the message as admin_audit writes it, the user values at that moment */
+	/** @var list<array{Operation, string, array<string, mixed>, string, array<string, string>, array<string, string>}> operation, message, parameters, the message as admin_audit writes it, the user values and the app values at that moment */
 	private array $entries = [];
 	/** @var array<string, mixed> Notion's answer to the OAuth token request */
 	private array $tokenResponse = [
@@ -92,7 +92,7 @@ class ConfigControllerAuditLogTest extends TestCase {
 			});
 			(new AuditLogger($dispatcher))->log($operation, $message, $parameters);
 			$written = vsprintf($events[0]->getLogMessage(), array_values($events[0]->getParameters()));
-			$this->entries[] = [$operation, $message, $parameters, $written, $this->userValues];
+			$this->entries[] = [$operation, $message, $parameters, $written, $this->userValues, $this->appValues];
 		});
 
 		$urlGenerator = $this->createMock(IURLGenerator::class);
@@ -226,6 +226,8 @@ class ConfigControllerAuditLogTest extends TestCase {
 
 		$this->assertSame([[Operation::AdminConfigUpdated, ['config_key' => 'client_secret']]], $this->operationsAndParameters());
 		$this->assertSame('Notion admin setting client_secret was changed', $this->entries[0][3]);
+		// written after the new secret is stored
+		$this->assertSame($this->appValues['client_secret'], $this->entries[0][5]['client_secret'] ?? null);
 	}
 
 	public function testSensitiveAdminConfigOnAFreshInstallWritesOnlyTheTypedValue(): void {
