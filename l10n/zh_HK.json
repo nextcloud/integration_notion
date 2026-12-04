@@ -7,6 +7,7 @@
     "Notion databases" : "Notion 數據庫",
     "Last edited on %s" : "最後編輯日期 %s",
     "Notion pages" : "Notion 頁面",
+    "Unexpected answer from Notion" : "Notion 回應異常。",
     "Bad HTTP method" : "不正確的 HTTP 方法",
     "Bad credentials" : "錯誤的憑證",
     "OAuth access token refused" : "OAuth 存取權杖被拒絕",
