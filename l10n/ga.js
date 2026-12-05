@@ -9,6 +9,7 @@ OC.L10N.register(
     "Notion databases" : "Bunachair sonraí nóisean",
     "Last edited on %s" : "In eagar go deireanach ar %s",
     "Notion pages" : "Leathanaigh nóisean",
+    "Unexpected answer from Notion" : "Freagra gan choinne ó Notion",
     "Bad HTTP method" : "Droch-mhodh HTTP",
     "Bad credentials" : "Dintiúir dona",
     "OAuth access token refused" : "Diúltaíodh comhartha rochtana OAuth",
