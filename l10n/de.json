@@ -20,7 +20,7 @@
     "If you want to allow your Nextcloud users to connect to Notion via OAuth, create an application in Notion and set the ID and secret here." : "Wenn du deinen Nextcloud-Benutzern erlauben willst, sich über OAuth mit Notion zu verbinden, erstelle eine Anwendung in Notion und lege hier die ID und das Geheimnis fest.",
     "How to create a Notion OAuth app" : "Wie man eine Notion-OAuth-Anwendung erstellt",
     "Make sure you set the \"Redirect URI\" to" : "Stelle sicher, dass die \"Weiterleitungs-URI\" gesetzt ist auf",
-    "Put the \"Application ID\" and \"Application secret\" below. Your Nextcloud users will then see a \"Connect to Notion\" button in their personal settings." : "Trage unten die \"Anwendungs-ID\" und das \"Anwendungsgeheimnis\" ein. Deine Nextcloud-Nutzer sehen dann eine Schaltfläche \"Mit Notion verbinden\" in ihren persönlichen Einstellungen.",
+    "Put the \"Application ID\" and \"Application secret\" below. Your Nextcloud users will then see a \"Connect to Notion\" button in their personal settings." : "Trage unten die \"Anwendungs-ID\" und das \"Anwendungsgeheimnis\" ein. Deine Nextcloud-Benutzer sehen dann eine Schaltfläche \"Mit Notion verbinden\" in ihren persönlichen Einstellungen.",
     "Application ID" : "Anwendungs-ID",
     "ID of your Notion application" : "ID deiner Notion-Anwendung",
     "Application secret" : "Anwendungsgeheimnis",
