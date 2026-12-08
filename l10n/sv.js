@@ -9,6 +9,7 @@ OC.L10N.register(
     "Notion databases" : "Notion-databaser",
     "Last edited on %s" : "Senast redigerad %s",
     "Notion pages" : "Notion-sidor",
+    "Unexpected answer from Notion" : "Oväntat svar från Notion",
     "Bad HTTP method" : "Felaktig HTTP-metod",
     "Bad credentials" : "Ogiltiga inloggningsuppgifter",
     "OAuth access token refused" : "OAuth-åtkomsttoken avvisades",
