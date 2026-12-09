@@ -27,7 +27,7 @@ OC.L10N.register(
     "ID of your Notion application" : "ID Ihrer Notion-Anwendung",
     "Application secret" : "Anwendungsgeheimnis",
     "Client secret of your Notion application" : "Geheime Zeichenkette des Clients Ihrer Notion-Anwendung",
-    "Use a popup to authenticate" : "Pop-up zur Authentifizierung verwenden",
+    "Use a popup to authenticate" : "Pop-Up zur Authentifizierung verwenden",
     "Successfully connected to Notion!" : "Erfolgreich mit Notion verbunden!",
     "Error connecting to Notion:" : "Fehler bei der Verbindung mit Notion:",
     "Successfully disconnected" : "Erfolgreich getrennt",
