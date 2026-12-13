@@ -11,6 +11,7 @@ OC.L10N.register(
     "Make sure you set the \"Redirect URI\" to" : "Zorg ervoor dat de \"Redirect URI\" is ingesteld op",
     "Application ID" : "Application ID",
     "Application secret" : "Application secret",
+    "Use a popup to authenticate" : "Een pop-upvenster gebruiken om in te loggen",
     "Connected as {user}" : "Verbonden als {user}",
     "Cancel" : "Cancel",
     "Connect" : "Verbinden"
