@@ -9,6 +9,7 @@ OC.L10N.register(
     "Notion databases" : "Bancos de dados do Notion",
     "Last edited on %s" : "Última edição em %s",
     "Notion pages" : "Páginas do Notion",
+    "Unexpected answer from Notion" : "Resposta inesperada do Notion",
     "Bad HTTP method" : "Método HTTP incorreto",
     "Bad credentials" : "Credenciais inválidas",
     "OAuth access token refused" : "Token de acesso OAuth recusado",
