@@ -48,6 +48,9 @@ OC.L10N.register(
     "Last edited by: " : "آخر تعديل بواسطة:",
     "Sign in with Notion" : "سجّل دخولك إلى Notion",
     "Failed to save Notion OAuth state" : "فشل في حفظ حالة Notion",
+    "You need to connect before using the Notion integration." : "يجب عليك الاتصال قبل استخدام تكامل Notion.",
+    "You can change Notion integration settings in the \"Connected accounts\" section of your personal settings." : "يمكنك تغيير إعدادات تكامل Notion في قسم \"حسابات مترابطة\" في إعداداتك الشخصية.",
+    "Do you want to connect to Notion?" : "هل تريد الاتصال بـ Notion؟",
     "Cancel" : "Cancel",
     "Connect" : "اتصال"
 },
