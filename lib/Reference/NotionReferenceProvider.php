@@ -26,6 +26,12 @@ class NotionReferenceProvider extends ADiscoverableReferenceProvider implements 
 
 	private const RICH_OBJECT_TYPE = Application::APP_ID . '_page_database';
 
+	// the Notion app moved from notion.so to app.notion.com, published pages are on notion.site
+	private const LINK_REGEX = '/^(?:https?:\/\/)?(?:(?:.+\.)?notion\.(?:so|site)|app\.notion\.com)\/.+/i';
+
+	// the ID ends the path, on its own or after the page title, with or without dashes
+	private const OBJECT_ID_REGEX = '/^[^?#]*\/(?:[^\/?#]*-)?([0-9a-f]{32}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:[?#]|$)/i';
+
 	public function __construct(
 		private NotionAPIService $notionAPIService,
 		private IAppConfig $appConfig,
@@ -101,10 +107,7 @@ class NotionReferenceProvider extends ADiscoverableReferenceProvider implements 
 		if (!$adminLinkPreviewEnabled) {
 			return false;
 		}
-		if (preg_match('/^(?:https?:\/\/)?(?:www\.)?(?:.+\.)?notion\.(?:so|site)\/.+/i', $referenceText) === 1) {
-			return true;
-		}
-		return false;
+		return preg_match(self::LINK_REGEX, $referenceText) === 1;
 	}
 
 	/**
@@ -113,7 +116,10 @@ class NotionReferenceProvider extends ADiscoverableReferenceProvider implements 
 	public function resolveReference(string $referenceText): ?IReference {
 		if ($this->matchReference($referenceText)) {
 			$objectId = $this->getObjectId($referenceText);
-			$objectInfo = $this->notionAPIService->getObjectInfo($this->userId, $objectId);
+			// not every Notion link is a page or a database, and there is no Notion account to ask without a user
+			$objectInfo = $this->userId !== null && $objectId !== null
+				? $this->notionAPIService->getObjectInfo($this->userId, $objectId)
+				: null;
 			if (isset($objectInfo)) {
 				[$objectInfo, $createdByUserInfo, $editedByUserInfo] = $objectInfo;
 				$reference = new Reference($referenceText);
@@ -141,18 +147,10 @@ class NotionReferenceProvider extends ADiscoverableReferenceProvider implements 
 	}
 
 	/**
-	 * Get Notion page or database ID from path
+	 * Get Notion page or database ID from the path of a link
 	 */
 	private function getObjectId(string $url): ?string {
-		$url = explode('?', $url);
-		if (isset($url[0])) {
-			$url = $url[0];
-		}
-		preg_match('/^(?:https?:\/\/)?(?:www\.)?(?:.+\.)?notion\.(?:so|site)\/(?:[a-zA-Z0-9-_]*?)?([a-fA-F0-9]+)$/i', $url, $matches);
-		if (isset($matches[1])) {
-			return $matches[1];
-		}
-		return null;
+		return preg_match(self::OBJECT_ID_REGEX, $url, $matches) === 1 ? $matches[1] : null;
 	}
 
 	private function getObjectTitle(array $entry) {
@@ -205,14 +203,10 @@ class NotionReferenceProvider extends ADiscoverableReferenceProvider implements 
 	}
 
 	/**
-	 * We don't use the userId here but rather a reference unique id
+	 * The cached preview contains the link, so links to different parts of a page can't share it
 	 * @inheritDoc
 	 */
 	public function getCacheKey(string $referenceId): ?string {
-		$objectId = $this->getObjectId($referenceId);
-		if ($objectId !== null) {
-			return $objectId;
-		}
 		return $referenceId;
 	}
 
