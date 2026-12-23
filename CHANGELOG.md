@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Keep the default link preview for Notion links that are not a page or a database, instead of failing with a server error
 - Show link previews for Notion links that contain a workspace or point to a block
 - Open the right block or database row from a link preview when there are several links to the same page
+- Keep the default link preview, and show no search results from Notion, when Notion cannot be reached, instead of failing with a server error
 
 ## 2.2.0 - 2026-12-09
 

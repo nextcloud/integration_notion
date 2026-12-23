@@ -33,8 +33,6 @@
             <errorLevel type="suppress">
                 <referencedClass name="OC\Collaboration\Reference\ReferenceManager" />
                 <referencedClass name="OC\Collaboration\Reference\LinkReferenceProvider" />
-                <referencedClass name="GuzzleHttp\Exception\ServerException" />
-                <referencedClass name="GuzzleHttp\Exception\ClientException" />
             </errorLevel>
         </UndefinedClass>
     </issueHandlers>
