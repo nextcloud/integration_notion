@@ -7,6 +7,7 @@
     "Notion databases" : "Notion datu-baseak",
     "Last edited on %s" : "Azken edizioa %s egunean",
     "Notion pages" : "Notion orriak",
+    "Unexpected answer from Notion" : "Ustekabeko erantzuna Notion-etik",
     "Bad HTTP method" : "HTTP metodo okerra",
     "Bad credentials" : "Kredentzial okerrak",
     "OAuth access token refused" : "OAuth sarbide tokena ukatua izan da",
@@ -40,10 +41,14 @@
     "Enable link preview for Notion pages and databases" : "Gaitu esteken aurrebista Notion orrietarako eta datu-baseetarako",
     "Page: " : "Orria:",
     "Database: " : "Datu-basea:",
+    "Thumbnail for {title}" : "{title}(r)en koadro txikia",
     "Created by: " : "Sortzailea:",
     "Last edited by: " : "Azken editorea:",
     "Sign in with Notion" : "Hasi saioa Notion-ekin",
     "Failed to save Notion OAuth state" : "Ezin izan da gorde Notion OAuth egoera",
+    "You need to connect before using the Notion integration." : "Konektatu egin behar duzu Notion integrazioa erabili aurretik.",
+    "You can change Notion integration settings in the \"Connected accounts\" section of your personal settings." : "Notion integrazioaren ezarpenak zure ezarpen pertsonaletako \"Konektatutako kontuak\" atalean alda ditzakezu.",
+    "Do you want to connect to Notion?" : "Notion-era konektatu nahi duzu?",
     "Cancel" : "Cancel",
     "Connect" : "Konektatu"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
