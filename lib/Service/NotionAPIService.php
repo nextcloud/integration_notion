@@ -10,8 +10,6 @@ declare(strict_types=1);
 namespace OCA\Notion\Service;
 
 use Exception;
-use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\ServerException;
 use OCA\Notion\AppInfo\Application;
 use OCP\AppFramework\Http;
 use OCP\Http\Client\IClient;
@@ -19,6 +17,7 @@ use OCP\Http\Client\IClientService;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\Security\ICrypto;
+use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -332,6 +331,8 @@ class NotionAPIService {
 					'Authorization' => 'Bearer ' . $accessToken,
 					'Notion-Version' => Application::NOTION_API_VERSION // Latest Notion API version (release date)
 				],
+				// without a connection a link preview waits for two requests, that has to be over before the web server gives up
+				'connect_timeout' => 10,
 			];
 
 			if (count($params) > 0) {
@@ -366,7 +367,8 @@ class NotionAPIService {
 					return $body;
 				}
 			}
-		} catch (ServerException|ClientException $e) {
+		} catch (ClientExceptionInterface $e) {
+			// an error answer from Notion, or no answer at all
 			$this->logger->debug('Notion API error : ' . $e->getMessage(), ['app' => Application::APP_ID]);
 			return ['error' => $e->getMessage()];
 		}

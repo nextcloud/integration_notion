@@ -7,16 +7,23 @@
 
 namespace OCA\Notion\Tests;
 
+use GuzzleHttp\Exception\ClientException;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\ServerException;
+use GuzzleHttp\Psr7\Request;
+use GuzzleHttp\Psr7\Response;
 use OCA\Notion\AppInfo\Application;
 use OCA\Notion\Service\NotionAPIService;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use OCP\Http\Client\LocalServerException;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\Security\ICrypto;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Log\LoggerInterface;
 
 class NotionAPIServiceTest extends TestCase {
@@ -29,6 +36,9 @@ class NotionAPIServiceTest extends TestCase {
 
 	/** @var list<string> the Authorization header of each API request */
 	private array $authorizations = [];
+
+	/** @var list<?int> after how many seconds each API request gives up on a connection */
+	private array $connectTimeouts = [];
 
 	public function testDummy() {
 		$app = new Application();
@@ -47,9 +57,25 @@ class NotionAPIServiceTest extends TestCase {
 			$client->method($method)->willReturnCallback(function (string $uri, array $options) use ($method, $response): IResponse {
 				$this->calls[] = [strtoupper($method), $uri, isset($options['json'])];
 				$this->authorizations[] = $options['headers']['Authorization'] ?? '';
+				$this->connectTimeouts[] = $options['connect_timeout'] ?? null;
 				return $response;
 			});
 		}
+		return $this->serviceUsing($client);
+	}
+
+	/**
+	 * Every request fails with $exception.
+	 */
+	private function serviceFailingWith(ClientExceptionInterface $exception): NotionAPIService {
+		$client = $this->createMock(IClient::class);
+		foreach (['get', 'post'] as $method) {
+			$client->method($method)->willThrowException($exception);
+		}
+		return $this->serviceUsing($client);
+	}
+
+	private function serviceUsing(IClient $client): NotionAPIService {
 		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 		$l10n = $this->createMock(IL10N::class);
@@ -130,6 +156,36 @@ class NotionAPIServiceTest extends TestCase {
 		// the search requests send a JSON body, the others send none
 		$this->assertSame([[$method, Application::NOTION_API_BASE_URL . '/' . $endPoint, $method === 'POST']], $this->calls);
 		$this->assertSame(['Bearer alices-token'], $this->authorizations);
+		$this->assertSame([10], $this->connectTimeouts);
+	}
+
+	/**
+	 * @return array<string, ClientExceptionInterface>
+	 */
+	private static function failures(): array {
+		$request = new Request('GET', Application::NOTION_API_BASE_URL);
+		return [
+			'no such page' => new ClientException('404 Not Found', $request, new Response(404)),
+			'an outage of Notion' => new ServerException('503 Service Unavailable', $request, new Response(503)),
+			'no connection' => new ConnectException('Connection timed out', $request),
+			// the server throws this itself, before it sends the request
+			'no DNS record' => new LocalServerException('No DNS record found for api.notion.com'),
+		];
+	}
+
+	public static function provideFailingRequests(): array {
+		$cases = [];
+		foreach (self::requests() as $requestName => [$request]) {
+			foreach (self::failures() as $failureName => $exception) {
+				$cases[$requestName . ', ' . $failureName] = [$request, $exception];
+			}
+		}
+		return $cases;
+	}
+
+	#[DataProvider('provideFailingRequests')]
+	public function testAFailingRequestIsAnError(\Closure $request, ClientExceptionInterface $exception): void {
+		$this->assertSame(['error' => $exception->getMessage()], $request($this->serviceFailingWith($exception)));
 	}
 
 	public static function provideObjectTypes(): array {
