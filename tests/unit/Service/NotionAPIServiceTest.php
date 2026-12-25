@@ -188,6 +188,44 @@ class NotionAPIServiceTest extends TestCase {
 		$this->assertSame(['error' => $exception->getMessage()], $request($this->serviceFailingWith($exception)));
 	}
 
+	public static function provideEditedObjects(): array {
+		return [
+			'a page, edited by somebody else' => ['page', 'v1/pages/object1', 'bob', ['jane', 'bob']],
+			'a page, edited by its creator' => ['page', 'v1/pages/object1', 'jane', ['jane']],
+			'a database, edited by somebody else' => ['database', 'v1/databases/object1', 'bob', ['jane', 'bob']],
+			'a database, edited by its creator' => ['database', 'v1/databases/object1', 'jane', ['jane']],
+		];
+	}
+
+	/**
+	 * Jane created the object. The link preview shows her name and the one of the last editor.
+	 *
+	 * @param list<string> $requestedUsers
+	 */
+	#[DataProvider('provideEditedObjects')]
+	public function testTheObjectInfoNamesTheCreatorAndTheLastEditor(string $objectType, string $endPoint, string $editor, array $requestedUsers): void {
+		$object = ['object' => $objectType, 'created_by' => ['id' => 'jane'], 'last_edited_by' => ['id' => $editor]];
+		$answers = [
+			$endPoint => $object,
+			'v1/users/jane' => ['id' => 'jane', 'name' => 'Jane Doe'],
+			'v1/users/bob' => ['id' => 'bob', 'name' => 'Bob'],
+		];
+		$requests = [];
+		$client = $this->createMock(IClient::class);
+		$client->method('get')->willReturnCallback(function (string $uri) use ($answers, &$requests): IResponse {
+			$requests[] = substr($uri, strlen(Application::NOTION_API_BASE_URL . '/'));
+			$response = $this->createMock(IResponse::class);
+			$response->method('getStatusCode')->willReturn(200);
+			$response->method('getBody')->willReturn(json_encode($answers[end($requests)]));
+			return $response;
+		});
+
+		$result = $this->serviceUsing($client)->getObjectInfo('alice', 'object1', $objectType);
+
+		$this->assertSame([$object, $answers['v1/users/jane'], $answers['v1/users/' . $editor]], $result);
+		$this->assertSame([$endPoint, ...array_map(fn (string $user): string => 'v1/users/' . $user, $requestedUsers)], $requests);
+	}
+
 	public static function provideObjectTypes(): array {
 		return ['a page' => ['page'], 'a database' => ['database'], 'either' => ['']];
 	}

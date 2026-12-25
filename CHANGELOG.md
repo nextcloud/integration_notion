@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Show link previews for Notion links that contain a workspace or point to a block
 - Open the right block or database row from a link preview when there are several links to the same page
 - Keep the default link preview, and show no search results from Notion, when Notion cannot be reached, instead of failing with a server error
+- Show who last edited a page or a database in the link preview, instead of showing its creator there too
 
 ## 2.2.0 - 2026-12-09
 
