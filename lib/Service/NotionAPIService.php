@@ -261,10 +261,10 @@ class NotionAPIService {
 		$pageInfo = $this->getUserPage($userId, $objectId);
 		if (!isset($pageInfo['error'])) {
 			$createdByUserInfo = $this->getUserInfo($userId, $pageInfo['created_by']['id']);
+			$lastEditedByUserInfo = $createdByUserInfo;
 			if ($pageInfo['last_edited_by']['id'] !== $pageInfo['created_by']['id']) {
 				$lastEditedByUserInfo = $this->getUserInfo($userId, $pageInfo['last_edited_by']['id']);
 			}
-			$lastEditedByUserInfo = $createdByUserInfo;
 			return [$pageInfo, $createdByUserInfo, $lastEditedByUserInfo];
 		}
 		return null;
@@ -283,10 +283,10 @@ class NotionAPIService {
 		$databaseInfo = $this->getUserDatabase($userId, $objectId);
 		if (!isset($databaseInfo['error'])) {
 			$createdByUserInfo = $this->getUserInfo($userId, $databaseInfo['created_by']['id']);
+			$lastEditedByUserInfo = $createdByUserInfo;
 			if ($databaseInfo['last_edited_by']['id'] !== $databaseInfo['created_by']['id']) {
 				$lastEditedByUserInfo = $this->getUserInfo($userId, $databaseInfo['last_edited_by']['id']);
 			}
-			$lastEditedByUserInfo = $createdByUserInfo;
 			return [$databaseInfo, $createdByUserInfo, $lastEditedByUserInfo];
 		}
 		return null;
