@@ -26,7 +26,7 @@ OC.L10N.register(
     "Application ID" : "應用程式 ID",
     "ID of your Notion application" : "您 Notion 應用程式的 ID",
     "Application secret" : "應用程式密碼",
-    "Client secret of your Notion application" : "您 Notion 應用程式的客戶端密碼",
+    "Client secret of your Notion application" : "您 Notion 應用程式的用戶端密碼",
     "Use a popup to authenticate" : "使用彈出式視窗進行驗證",
     "Successfully connected to Notion!" : "成功連線至 Notion！",
     "Error connecting to Notion:" : "連結至 Notion 時發生錯誤：",
