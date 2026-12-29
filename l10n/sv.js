@@ -1,7 +1,7 @@
 OC.L10N.register(
     "integration_notion",
     {
-    "Error getting OAuth access token. " : "Det gick inte att hämta OAuth-åtkomsttoken. ",
+    "Error getting OAuth access token. " : "Det gick inte att hämta åtkomsttoken för OAuth. ",
     "Error during OAuth exchanges" : "Fel vid OAuth-utbytena",
     "Notion page or database" : "Notion-sida eller -databas",
     "in database" : "i databasen",
@@ -12,7 +12,7 @@ OC.L10N.register(
     "Unexpected answer from Notion" : "Oväntat svar från Notion",
     "Bad HTTP method" : "Felaktig HTTP-metod",
     "Bad credentials" : "Ogiltiga inloggningsuppgifter",
-    "OAuth access token refused" : "OAuth-åtkomsttoken avvisades",
+    "OAuth access token refused" : "Åtkomsttoken för OAuth avvisades",
     "Connected accounts" : "Anslutna konton",
     "Notion integration" : "Notion-integrering",
     "Integration of Notion" : "Notion-integrering",
@@ -26,7 +26,7 @@ OC.L10N.register(
     "Application ID" : "App-ID",
     "ID of your Notion application" : "ID för din Notion-applikation",
     "Application secret" : "Apphemlighet",
-    "Client secret of your Notion application" : "Klienthemlighet för din Notion-applikation",
+    "Client secret of your Notion application" : "Klienthemlighet för din Notion-app",
     "Use a popup to authenticate" : "Använd ett popup-fönster för autentisering",
     "Successfully connected to Notion!" : "Anslutningen till Notion lyckades!",
     "Error connecting to Notion:" : "Fel vid anslutning till Notion:",
