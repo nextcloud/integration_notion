@@ -9,7 +9,7 @@
     "Notion pages" : "หน้า Notion",
     "Unexpected answer from Notion" : "ได้รับการตอบกลับที่ไม่คาดคิดจาก Notion",
     "Bad HTTP method" : "เมธอด HTTP ไม่ถูกต้อง",
-    "Bad credentials" : "ข้อมูลรับรองไม่ถูกต้อง",
+    "Bad credentials" : "ข้อมูลประจำตัวไม่ถูกต้อง",
     "OAuth access token refused" : "โทเค็นการเข้าถึง OAuth ถูกปฏิเสธ",
     "Connected accounts" : "บัญชีที่เชื่อมต่อ",
     "Notion integration" : "การผสานรวม Notion",
